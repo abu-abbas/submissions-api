@@ -1,0 +1,37 @@
+$ curl -s -X POST http://127.0.0.1:8000/api/submissions -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" -d '{"title":"","description":""}' | python3 -m json.tool
+{
+    "message": "The title field is required. (and 1 more error)",
+    "error_code": "VALIDATION_FAILED",
+    "request_id": "79879d82ccd556046fe33bf48f741aee",
+    "errors": {
+        "title": [
+            "The title field is required."
+        ],
+        "description": [
+            "The description field is required."
+        ]
+    }
+}
+
+$ curl -s http://127.0.0.1:8000/api/submissions/5 -H "Authorization: Bearer $TOKEN" | python3 -m json.tool   # milik user lain
+{
+    "message": "This action is unauthorized.",
+    "error_code": "FORBIDDEN",
+    "request_id": "824758bbdb02c025569c4a96a960a841"
+}
+
+$ curl -s -X PUT http://127.0.0.1:8000/api/submissions/1 -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" -d '{"status":"approved"}' | python3 -m json.tool
+{
+    "message": "A submission can't move from draft to approved.",
+    "error_code": "INVALID_STATUS_TRANSITION",
+    "request_id": "57152bbb194bbcdcfd6e45a5ad3c287d"
+}
+
+$ curl -s http://127.0.0.1:8000/api/submissions | python3 -m json.tool   # tanpa token
+{
+    "message": "Unauthenticated.",
+    "error_code": "UNAUTHENTICATED",
+    "request_id": "5990ceca3bc863f88c9d11830c17a264"
+}
