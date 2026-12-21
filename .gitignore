@@ -1,0 +1,14 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+/.idea
+/.vscode
+/app
+/app.exe
+/coverage.out
+/storage/*.sqlite
+/storage/*.sqlite-*
+/storage/logs/*
+!/storage/logs/.gitkeep
