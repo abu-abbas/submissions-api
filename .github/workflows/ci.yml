@@ -20,7 +20,29 @@ jobs:
         run: test -z "$(gofmt -l .)"
       - name: Vet
         run: go vet ./...
+      - name: Staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: Vulnerability check
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - name: Unit & feature tests
-        run: go test -count=1 -race ./...
+        run: go test -count=1 -race -coverpkg=./... -coverprofile=coverage.out ./...
+      - name: Coverage
+        run: go tool cover -func=coverage.out | tail -1
       - name: Build
         run: go build -trimpath -ldflags="-s -w" -o app .
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t submissions-api .
+      - name: Smoke test
+        run: |
+          docker volume create data
+          docker run --rm -v data:/srv/storage -e APP_KEY=base64:$(openssl rand -base64 32) submissions-api migrate --force
+          docker run -d --name api -p 8000:8000 -v data:/srv/storage \
+            -e APP_KEY=base64:$(openssl rand -base64 32) -e APP_URL=http://localhost:8000 submissions-api
+          for i in $(seq 1 20); do curl -fsS http://localhost:8000/up && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/submissions)" = 401
+          docker logs api
