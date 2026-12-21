@@ -4,67 +4,67 @@ Submissions API (Laravel Go)
 
 ❏ 1. Auth
 ↳ Login (user)
-  POST http://127.0.0.1:8000/api/login [200 OK, 665B, 301ms]
+  POST http://127.0.0.1:8000/api/login [200 OK, 665B, 349ms]
   ✓  Status 200
   ✓  Token diterima
 
 ↳ Login (admin)
-  POST http://127.0.0.1:8000/api/login [200 OK, 659B, 277ms]
+  POST http://127.0.0.1:8000/api/login [200 OK, 659B, 341ms]
   ✓  Status 200
 
 ↳ Login gagal - kredensial salah (401)
-  POST http://127.0.0.1:8000/api/login [401 Unauthorized, 590B, 278ms]
+  POST http://127.0.0.1:8000/api/login [401 Unauthorized, 590B, 271ms]
   ✓  Status 401
   ✓  error_code INVALID_CREDENTIALS
 
 ↳ Login gagal - validasi (422)
-  POST http://127.0.0.1:8000/api/login [422 Unprocessable Entity, 739B, 4ms]
+  POST http://127.0.0.1:8000/api/login [422 Unprocessable Entity, 739B, 3ms]
   ✓  Status 422
   ✓  error_code VALIDATION_FAILED
 
 ↳ Profil user yang login
-  GET http://127.0.0.1:8000/api/user [200 OK, 526B, 4ms]
+  GET http://127.0.0.1:8000/api/user [200 OK, 526B, 3ms]
   ✓  Status 200
 
 ↳ Tanpa token (401)
-  GET http://127.0.0.1:8000/api/submissions [401 Unauthorized, 513B, 2ms]
+  GET http://127.0.0.1:8000/api/submissions [401 Unauthorized, 513B, 9ms]
   ✓  Status 401
   ✓  error_code UNAUTHENTICATED
 
 ❏ 2. Submissions
 ↳ Buat pengajuan
-  POST http://127.0.0.1:8000/api/submissions [201 Created, 678B, 4ms]
+  POST http://127.0.0.1:8000/api/submissions [201 Created, 676B, 8ms]
   ✓  Status 201
   ✓  Status awal draft
 
 ↳ Buat pengajuan kedua (untuk dihapus)
-  POST http://127.0.0.1:8000/api/submissions [201 Created, 658B, 4ms]
+  POST http://127.0.0.1:8000/api/submissions [201 Created, 656B, 3ms]
   ✓  Status 201
 
 ↳ Buat pengajuan - validasi gagal (422)
-  POST http://127.0.0.1:8000/api/submissions [422 Unprocessable Entity, 747B, 5ms]
+  POST http://127.0.0.1:8000/api/submissions [422 Unprocessable Entity, 747B, 3ms]
   ✓  Status 422
   ✓  error_code VALIDATION_FAILED
 
 ↳ Daftar pengajuan (filter, sort, paginasi)
-  GET http://127.0.0.1:8000/api/submissions?status=draft&sort=created_at&order=desc&per_page=15&page=1 [200 OK, 2.07kB, 5ms]
+  GET http://127.0.0.1:8000/api/submissions?status=draft&sort=created_at&order=desc&per_page=15&page=1 [200 OK, 2.08kB, 6ms]
   ✓  Status 200
 
 ↳ Detail pengajuan
-  GET http://127.0.0.1:8000/api/submissions/5 [200 OK, 673B, 3ms]
+  GET http://127.0.0.1:8000/api/submissions/5 [200 OK, 671B, 3ms]
   ✓  Status 200
 
 ↳ Detail pengajuan - tidak ada (404)
-  GET http://127.0.0.1:8000/api/submissions/999999 [404 Not Found, 561B, 3ms]
+  GET http://127.0.0.1:8000/api/submissions/999999 [404 Not Found, 561B, 7ms]
   ✓  Status 404
   ✓  error_code NOT_FOUND
 
 ↳ Ubah judul & deskripsi (draft)
-  PUT http://127.0.0.1:8000/api/submissions/5 [200 OK, 658B, 3ms]
+  PUT http://127.0.0.1:8000/api/submissions/5 [200 OK, 657B, 3ms]
   ✓  Status 200
 
 ↳ Ajukan (draft -> submitted)
-  PUT http://127.0.0.1:8000/api/submissions/5 [200 OK, 662B, 4ms]
+  PUT http://127.0.0.1:8000/api/submissions/5 [200 OK, 661B, 2ms]
   ✓  Status 200
 
 ↳ User mencoba menyetujui (403)
@@ -83,7 +83,7 @@ Submissions API (Laravel Go)
   ✓  error_code SUBMISSION_LOCKED
 
 ↳ Soft delete pengajuan draft
-  DELETE http://127.0.0.1:8000/api/submissions/6 [204 No Content, 401B, 5ms]
+  DELETE http://127.0.0.1:8000/api/submissions/6 [204 No Content, 401B, 2ms]
   ✓  Status 204
 
 ↳ Detail pengajuan terhapus (404)
@@ -92,11 +92,11 @@ Submissions API (Laravel Go)
 
 ❏ 3. Admin
 ↳ Admin melihat semua pengajuan
-  GET http://127.0.0.1:8000/api/submissions?status=submitted [200 OK, 1.21kB, 3ms]
+  GET http://127.0.0.1:8000/api/submissions?status=submitted [200 OK, 1.38kB, 3ms]
   ✓  Status 200
 
 ↳ Admin menyetujui (submitted -> approved)
-  PUT http://127.0.0.1:8000/api/submissions/5 [200 OK, 661B, 3ms]
+  PUT http://127.0.0.1:8000/api/submissions/5 [200 OK, 660B, 2ms]
   ✓  Status 200
 
 ↳ Transisi tidak valid (409)
@@ -105,12 +105,12 @@ Submissions API (Laravel Go)
   ✓  error_code INVALID_STATUS_TRANSITION
 
 ↳ Admin menghapus pengajuan apa pun
-  DELETE http://127.0.0.1:8000/api/submissions/5 [204 No Content, 401B, 3ms]
+  DELETE http://127.0.0.1:8000/api/submissions/5 [204 No Content, 401B, 2ms]
   ✓  Status 204
 
 ❏ 4. Logout
 ↳ Logout (user)
-  POST http://127.0.0.1:8000/api/logout [204 No Content, 401B, 2ms]
+  POST http://127.0.0.1:8000/api/logout [204 No Content, 401B, 4ms]
   ✓  Status 204
 
 ↳ Token lama ditolak (401)
@@ -118,25 +118,25 @@ Submissions API (Laravel Go)
   ✓  Status 401
 
 ↳ Logout (admin)
-  POST http://127.0.0.1:8000/api/logout [204 No Content, 401B, 3ms]
+  POST http://127.0.0.1:8000/api/logout [204 No Content, 401B, 2ms]
   ✓  Status 204
 
-┌─────────────────────────┬───────────────────┬──────────────────┐
-│                         │          executed │           failed │
-├─────────────────────────┼───────────────────┼──────────────────┤
-│              iterations │                 1 │                0 │
-├─────────────────────────┼───────────────────┼──────────────────┤
-│                requests │                26 │                0 │
-├─────────────────────────┼───────────────────┼──────────────────┤
-│            test-scripts │                26 │                0 │
-├─────────────────────────┼───────────────────┼──────────────────┤
-│      prerequest-scripts │                 0 │                0 │
-├─────────────────────────┼───────────────────┼──────────────────┤
-│              assertions │                37 │                0 │
-├─────────────────────────┴───────────────────┴──────────────────┤
-│ total run duration: 1366ms                                     │
-├────────────────────────────────────────────────────────────────┤
-│ total data received: 5.89kB (approx)                           │
-├────────────────────────────────────────────────────────────────┤
-│ average response time: 35ms [min: 2ms, max: 301ms, s.d.: 90ms] │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                26 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                26 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                37 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 1476ms                                      │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 6.06kB (approx)                            │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 40ms [min: 2ms, max: 349ms, s.d.: 101ms] │
+└─────────────────────────────────────────────────────────────────┘

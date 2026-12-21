@@ -15,6 +15,7 @@ Fitur utama:
 
 ## Daftar isi
 
+- [Pemetaan kriteria penilaian](#pemetaan-kriteria-penilaian)
 - [Cara menjalankan](#cara-menjalankan)
 - [Struktur API](#struktur-api)
 - [Workflow status](#workflow-status)
@@ -26,6 +27,25 @@ Fitur utama:
 - [Testing](#testing)
 - [Postman](#postman)
 - [Performa](#performa)
+
+## Pemetaan kriteria penilaian
+
+| Kriteria / tugas soal | Di mana |
+| --- | --- |
+| Arsitektur & desain (25%) | [Arsitektur](#arsitektur): route → middleware → controller tipis → requests / policies / actions / repositories / responses |
+| Kualitas kode (25%) | `gofmt`, `go vet`, `staticcheck` bersih; CI di setiap push |
+| Security (20%) | [Keamanan (OWASP)](#keamanan-owasp), `govulncheck` di CI |
+| Error handling & logging (15%) | [Format respons](#format-respons), [Logging](#logging), `bootstrap/errors.go` |
+| Testing & dokumentasi | [Testing](#testing) (58 test, cakupan ±85%), README ini, [Postman](#postman), `docs/hasil-uji/` |
+| Tugas 1 Migration | `database/migrations/` (FK `user_id`, indeks komposit, enum + konstanta status) |
+| Tugas 2 Endpoint + Policy | `routes/api.go`, `policies/submission.go` |
+| Tugas 3 Validasi & error | `requests/`, `bootstrap/errors.go` |
+| Tugas 4 Pagination, filter, sorting | `requests.SubmissionFilters`, `repositories.Submissions.Paginate` |
+| Tugas 5 Logging terstruktur | `bootstrap/errors.go`, `handlers/apitokens.LogUser` |
+| Tugas 6 Unit test | `tests/unit`, `tests/feature` |
+| Siap production | Binary tunggal, [Docker](#docker), health check `/up`, graceful shutdown bawaan framework |
+
+Beda dengan teks soal, karena permintaan proyek ini: Laravel for Go dipakai sebagai ganti Laravel PHP, sehingga Sanctum diganti token buatan sendiri dengan cara kerja yang sama, dan route berbahasa Inggris (`/api/submissions`, bukan `/api/pengajuan`).
 
 ## Cara menjalankan
 
@@ -51,6 +71,18 @@ Untuk production, build satu binary lalu jalankan:
 go build -trimpath -ldflags="-s -w" -o app .
 APP_ENV=production APP_DEBUG=false GOMEMLIMIT=64MiB ./app migrate --force
 APP_ENV=production APP_DEBUG=false GOMEMLIMIT=64MiB ./app
+```
+
+### Docker
+
+Image memakai binary statis di atas `distroless` (tanpa shell), berjalan sebagai user non-root, dan menyimpan database di volume `/srv/storage`:
+
+```shell
+docker build -t submissions-api .
+KEY=base64:$(openssl rand -base64 32)
+docker run --rm -v data:/srv/storage -e APP_KEY=$KEY submissions-api migrate --force
+docker run -d -p 8000:8000 -v data:/srv/storage \
+  -e APP_KEY=$KEY -e APP_URL=https://api.example.com submissions-api
 ```
 
 Perintah lain:
@@ -231,7 +263,8 @@ HTTP ─▶ routes/api.go ─▶ middleware (guard token, log user, throttle, se
 | `services/` | Wiring dependensi (repository) dan setting dari `.env` |
 | `tests/unit`, `tests/feature` | Unit test dan feature test |
 | `postman/` | Postman collection |
-| `docs/hasil-uji/` | Hasil uji API (newman, curl, contoh log) |
+| `docs/hasil-uji/` | Hasil uji API (newman, curl, contoh log), dalam teks dan screenshot |
+| `Dockerfile` | Image production (distroless, non-root) |
 
 ### Transposisi field
 
@@ -285,7 +318,7 @@ Laravel menulis log lewat `log/slog`. Setiap request yang gagal dicatat oleh glo
 Level: `ERROR` untuk 5xx, `WARN` untuk 401/403/409/413/429, `INFO` untuk 404/422. Error 5xx juga dicatat framework lengkap dengan lokasi file dan tipe error. Contoh (`docs/hasil-uji/log-contoh.txt`):
 
 ```text
-level=WARN msg="Request failed." status=409 error_code=INVALID_STATUS_TRANSITION endpoint="PUT /api/submissions/1" request_id=a1b7c45d8836e8fb521b945fda790837 user_id=2
+level=WARN msg="Request failed." status=409 error_code=INVALID_STATUS_TRANSITION endpoint="PUT /api/submissions/1" request_id=57152bbb194bbcdcfd6e45a5ad3c287d user_id=2
 ```
 
 Set `LOG_FORMAT=json` untuk log JSON per baris, dan `LOG_CHANNEL=stderr,daily` untuk menyimpan file harian di `storage/logs`.
@@ -301,12 +334,18 @@ go test -race ./...      # dengan race detector
 
 Setiap test memakai database SQLite di memori yang dibuat dari migration, jadi tidak perlu setup apa pun.
 
-- **Feature test** (`tests/feature`, 29 test): login, login gagal, validasi, throttle login, throttle API, token kedaluwarsa, logout, akses tanpa token, create/list/show/update/delete, filter-sort-pagination, sort tidak dikenal, authorization gagal (403), 404, workflow status lengkap, soft delete, header keamanan, format error.
+- **Feature test** (`tests/feature`, 31 test): login, login gagal, validasi, throttle login, throttle API, token kedaluwarsa, logout, akses tanpa token, create/list/show/update/delete, filter-sort-pagination, sort tidak dikenal, authorization gagal (403), 404, workflow status lengkap, soft delete, header keamanan, format error, error 500 yang tidak membocorkan detail, dan isi log (`request_id`, `user_id`, `endpoint`, `error_code`).
 - **Unit test** (`tests/unit`, 27 test): transisi workflow, transposisi request dan response, aturan validasi, policy, kode error, repository (filter, soft delete, update parsial, token hash/kedaluwarsa/cabut), dan action workflow dengan repository palsu.
 
 Test minimal yang diminta soal: create pengajuan (`TestUsersCanCreateASubmission`), authorization gagal (`TestUsersCannotViewOtherUsersSubmissions` dan kawan-kawan), validasi error (`TestCreatingASubmissionValidatesItsInput`).
 
-CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan `gofmt`, `go vet`, `go test -race`, dan build.
+Cakupan test sekitar 85% dari seluruh statement aplikasi:
+
+```shell
+go test -coverpkg=./... -coverprofile=coverage.out ./... && go tool cover -func=coverage.out | tail -1
+```
+
+CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan `gofmt`, `go vet`, `staticcheck`, `govulncheck`, `go test -race` dengan cakupan, build binary, serta build dan smoke test image Docker.
 
 ## Postman
 
@@ -314,8 +353,20 @@ Import `postman/submissions-api.postman_collection.json`. Variabel koleksi `base
 
 Hasil uji coba:
 
-- `docs/hasil-uji/newman.txt`: 26 request, 37 assertion, 0 gagal.
-- `docs/hasil-uji/curl.txt`: contoh login, list dengan filter, validasi gagal, transisi tidak valid, dan akses tanpa token.
+- Newman: 26 request, 37 assertion, 0 gagal.
+- curl: login, daftar dengan filter/sort/paginasi, validasi gagal, akses data user lain (403), transisi tidak valid (409), dan akses tanpa token (401).
+- Log server untuk request-request gagal di atas.
+
+Screenshot dibuat dari output terminal asli saat uji di atas dijalankan (token disamarkan).
+
+| Uji | Screenshot | Teks |
+| --- | --- | --- |
+| Newman | [newman.png](docs/hasil-uji/newman.png) | [newman.txt](docs/hasil-uji/newman.txt) |
+| curl: login & daftar | [curl-login-dan-list.png](docs/hasil-uji/curl-login-dan-list.png) | [curl-login-dan-list.txt](docs/hasil-uji/curl-login-dan-list.txt) |
+| curl: error | [curl-error.png](docs/hasil-uji/curl-error.png) | [curl-error.txt](docs/hasil-uji/curl-error.txt) |
+| Log terstruktur | [log-contoh.png](docs/hasil-uji/log-contoh.png) | [log-contoh.txt](docs/hasil-uji/log-contoh.txt) |
+
+![Hasil curl: error](docs/hasil-uji/curl-error.png)
 
 Menjalankan collection dari terminal:
 

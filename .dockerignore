@@ -1,0 +1,8 @@
+.git
+.github
+.env
+app
+storage/*.sqlite*
+storage/logs/*
+docs
+postman
