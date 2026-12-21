@@ -1,0 +1,3 @@
+time=2026-12-21T11:17:43.836Z level=INFO msg="Request failed." status=422 error_code=VALIDATION_FAILED endpoint="POST /api/submissions" request_id=c7e196ba31622dffb91da47ea2134238 user_id=2
+time=2026-12-21T11:17:43.876Z level=WARN msg="Request failed." status=409 error_code=INVALID_STATUS_TRANSITION endpoint="PUT /api/submissions/1" request_id=a1b7c45d8836e8fb521b945fda790837 user_id=2
+time=2026-12-21T11:17:43.918Z level=WARN msg="Request failed." status=401 error_code=UNAUTHENTICATED endpoint="GET /api/submissions" request_id=4c34133442cb97c2f810da95668f27e1
