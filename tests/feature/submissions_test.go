@@ -312,7 +312,7 @@ func TestResponsesCarrySecurityHeadersAndARequestID(t *testing.T) {
 	}
 }
 
-func TestServerErrorsHideTheirDetails(t *testing.T) {
+func TestUnknownRoutesUseTheErrorFormat(t *testing.T) {
 	client := newClient(t)
 
 	client.GetJSON("/api/does-not-exist").
